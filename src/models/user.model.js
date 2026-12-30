@@ -41,23 +41,23 @@ const userSchema = new Schema(
         required: [true , 'Password is required']
       },
       refreshToken:{
-        type : string
+        type : String
       }
 
-},{timestamps = true})
+},{timestamps: true})
 
-userSchema.pre("save", async function(next){
-  if(!this.isModified("password")) return next()
+userSchema.pre("save", async function(){
+  if(!this.isModified("password")) return
   
     this.password = await bcrypt.hash(this.password, 10)
-    next()
+    
 })
 
-userSchema.methods.isPassword.Correct = async function (password){
+userSchema.methods.isPasswordCorrect = async function (password){
     return await bcrypt.compare(password, this.password)
 }
 
-userSchema.methodsgenerateAccessToken = function (){
+userSchema.methods.generateAccessToken = function (){
   return jwt.sign(
     {
         _id : this._id,
@@ -84,4 +84,4 @@ userSchema.methodsgenerateRefreshToken = function (){
 }
 
 
-export const User = mongoose.model("User",userScehma)
+export const User = mongoose.model("User",userSchema)
