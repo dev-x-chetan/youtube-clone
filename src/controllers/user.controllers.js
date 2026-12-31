@@ -85,9 +85,11 @@ return res.status(201).json(
 
 }) 
 
-const loginUser = asyncHandler(async (req,res) =>{
+const loginUser = asyncHandler(async (req, res) =>{
 
-if (!username || !email) {
+const {username, email, password} = req.body
+
+if (!username && !email) {
     throw new ApiError(400, "Username or email is required")
 }
 
@@ -103,7 +105,6 @@ const isPasswordValid = await user.isPasswordCorrect(password)
 
 if (!isPasswordValid) {
     throw new ApiError(401, "Invalid user credentials")
-
 }
 
 const {accessToken, refreshToken} = await generateAccessAndRefreshTokens(user._id)
