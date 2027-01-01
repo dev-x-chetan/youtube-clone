@@ -140,8 +140,8 @@ const logoutUser = asyncHandler(async (req, res) => {
     await User.findByIdAndUpdate(
         req.user._id, 
         { 
-            $set:{
-                refreshToken: undefined 
+            $unset:{
+                refreshToken: 1 
             }
             },
                  { 
@@ -208,7 +208,7 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 const changeCurrentPassword = asyncHandler(async (req, res) => {
     const {oldPassword, newPassword} = req.body
 
-    const user = await User.findById(req.user._id)
+    const user = await User.findById(req.user?._id)
     const isPasswordCorrect = await user.isPasswordCorrect(oldPassword)
 
     if (!isPasswordCorrect) {
@@ -346,7 +346,9 @@ const getUserChannelProfile = asyncHandler(async(req,res) => {
                     },
                         isSubscribed:{
                             $cond:{
-                                if: {$in: [req.user?._id,"$subscribers.subscriber"]}
+                                if: {$in: [req.user?._id,"$subscribers.subscriber"]},
+                                then: true,
+                                else: false
                             }
                         }
                     }
